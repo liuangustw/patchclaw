@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PATCH_PLAN",
+  "type": "object",
+  "required": [
+    "patch_id",
+    "planned_steps",
+    "expected_paths",
+    "verification_plan"
+  ],
+  "properties": {
+    "patch_id": {
+      "type": "string"
+    },
+    "planned_steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expected_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verification_plan": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PATCH_RESULT",
+  "type": "object",
+  "required": [
+    "patch_id",
+    "status",
+    "verification",
+    "summary",
+    "completed_at"
+  ],
+  "properties": {
+    "patch_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "verification": {
+      "type": "object"
+    },
+    "completed_at": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

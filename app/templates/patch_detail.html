@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="detail-header">
+  <div>
+    <div class="muted small">{{ patch_id }}</div>
+    <h1>{{ request_json.title }}</h1>
+    <p>{{ request_json.feedback_summary }}</p>
+  </div>
+  <div class="state-pill large state-{{ state.current_state | lower | replace('_', '-') }}">{{ state.current_state }}</div>
+</section>
+
+{% if verification_card %}
+<section class="verification-card card {% if verification_card.status == 'pass' %}verification-pass{% else %}verification-fail{% endif %}">
+  <div class="verification-top">
+    <div>
+      <div class="muted small">Verification</div>
+      <h2>{% if verification_card.status == 'pass' %}✓ PASS{% else %}✗ FAIL{% endif %}</h2>
+      <p>{{ verification_card.summary }}</p>
+    </div>
+    <div class="verification-meta">
+      <div class="meta-pill">tests: {{ verification_card.tests_status }}</div>
+      {% if verification_card.failed_stage %}<div class="meta-pill fail-pill">failed: {{ verification_card.failed_stage }}</div>{% endif %}
+    </div>
+  </div>
+  <div class="grid two-col compact">
+    <div>
+      <h3>Changed files</h3>
+      {% if verification_card.changed_files %}
+      <ul class="compact-list">
+        {% for item in verification_card.changed_files %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted">No changed files recorded yet.</p>
+      {% endif %}
+    </div>
+    <div>
+      <h3>Findings</h3>
+      {% if verification_card.findings %}
+      <ul class="compact-list">
+        {% for item in verification_card.findings %}<li><strong>{{ item.code }}</strong> — {{ item.message }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted">No findings.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ── Action bar: only show buttons valid for the current state ── #}
+<section class="action-bar card">
+  {% if 'distill' in allowed_actions %}
+  <form method="post" action="/patches/{{ patch_id }}/distill"><button type="submit">1. 提煉 draft JSON</button></form>
+  {% else %}
+  <button disabled title="需要處於 RECEIVED 狀態">1. 提煉 draft</button>
+  {% endif %}
+
+  {% if 'approve' in allowed_actions %}
+  <span class="action-hint">↓ 填寫審核表單</span>
+  {% else %}
+  <button disabled title="需要先完成 distill">2. Approve</button>
+  {% endif %}
+
+  {% if 'plan' in allowed_actions %}
+  <form method="post" action="/patches/{{ patch_id }}/plan"><button type="submit">3. 建立 plan</button></form>
+  {% else %}
+  <button disabled>3. Plan</button>
+  {% endif %}
+
+  {% if 'enqueue' in allowed_actions %}
+  <form method="post" action="/patches/{{ patch_id }}/enqueue"><button type="submit">4. Enqueue</button></form>
+  {% else %}
+  <button disabled>4. Enqueue</button>
+  {% endif %}
+
+  {% if 'reserve' in allowed_actions %}
+  <form method="post" action="/patches/{{ patch_id }}/reserve"><button type="submit">5. Reserve</button></form>
+  {% else %}
+  <button disabled>5. Reserve</button>
+  {% endif %}
+
+  {% if 'verify' in allowed_actions %}
+  <form method="post" action="/patches/{{ patch_id }}/verify"><button type="submit">6. Verify</button></form>
+  {% else %}
+  <button disabled>6. Verify</button>
+  {% endif %}
+
+  {% if 'finalize' in allowed_actions %}
+  <form method="post" action="/patches/{{ patch_id }}/finalize"><button type="submit">7. Finalize ✓</button></form>
+  {% else %}
+  <button disabled>7. Finalize</button>
+  {% endif %}
+
+  {% if 'rollback' in allowed_actions %}
+  <form method="post" action="/patches/{{ patch_id }}/rollback"><button type="submit" class="danger">⚠ Rollback</button></form>
+  {% else %}
+  <button disabled class="danger">Rollback</button>
+  {% endif %}
+</section>
+
+<section class="grid two-col detail-grid">
+  <section class="stack">
+    <section class="card">
+      <h2>人工審核 → approved JSON</h2>
+      <p class="muted">這裡是人工把自然語言需求收斂成硬限制。這一步是 PatchClaw 的安全核心。</p>
+      <form method="post" action="/patches/{{ patch_id }}/approve" class="stack">
+        <label>Allowed paths（一行一個）
+          <textarea name="allowed_paths" rows="6" placeholder="src/payments/checkout.py&#10;tests/payments/test_checkout.py">{% if approved %}{{ approved.constraints.allowed_paths | join('\n') }}{% endif %}</textarea>
+        </label>
+        <label>Required tests（一行一個）
+          <textarea name="required_tests" rows="4" placeholder="pytest tests/payments/test_checkout.py">{% if approved %}{{ approved.constraints.required_test_commands | join('\n') }}{% endif %}</textarea>
+        </label>
+        <label>Forbidden paths（一行一個）
+          <textarea name="forbidden_paths" rows="3">{% if approved %}{{ approved.constraints.forbidden_paths | join('\n') }}{% else %}.github/workflows/
+infra/{% endif %}</textarea>
+        </label>
+        <div class="grid three-col compact">
+          <label>Max files changed
+            <input type="number" name="max_files_changed" min="1" value="{% if approved %}{{ approved.constraints.max_files_changed }}{% else %}5{% endif %}">
+          </label>
+          <label>Max lines added
+            <input type="number" name="max_lines_added" min="0" value="{% if approved %}{{ approved.constraints.max_lines_added }}{% else %}200{% endif %}">
+          </label>
+          <label>Max lines deleted
+            <input type="number" name="max_lines_deleted" min="0" value="{% if approved %}{{ approved.constraints.max_lines_deleted }}{% else %}200{% endif %}">
+          </label>
+        </div>
+        <label>Review notes
+          <textarea name="notes" rows="3" placeholder="例如：不要碰 migration；先修最小範圍">{% if approved %}{{ approved.get('notes', '') }}{% endif %}</textarea>
+        </label>
+        <button type="submit" {% if 'approve' not in allowed_actions %}disabled{% endif %}>2. 產生 approved JSON</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Diff generation / upload</h2>
+      <p class="muted">先 reserve 這個 patch。之後你可以手動上傳 diff，或讓 PatchClaw 根據 approved JSON 直接產生最小 diff。</p>
+      {% if txn %}
+        <div class="meta-grid">
+          <div><span class="muted small">workspace</span><div class="mono">{{ txn.workspace_path }}</div></div>
+          <div><span class="muted small">branch</span><div class="mono">{{ txn.branch_name }}</div></div>
+        </div>
+      {% else %}
+        <p class="muted">尚未建立 workspace。先按「Reserve」。</p>
+      {% endif %}
+
+      {% set diff_enabled = 'generate_diff' in allowed_actions %}
+      <form method="post" action="/patches/{{ patch_id }}/generate-diff" class="stack top-gap">
+        <label>Builder extra instructions（可選）
+          <textarea name="extra_instructions" rows="4" placeholder="例如：優先修 calc.py，不要改測試；先做最小修補。" {% if not diff_enabled %}disabled{% endif %}></textarea>
+        </label>
+        <button type="submit" {% if not diff_enabled %}disabled{% endif %}>6A. 根據 approved JSON 自動產生並套用 diff</button>
+      </form>
+
+      {% set upload_enabled = 'upload_diff' in allowed_actions %}
+      <form method="post" action="/patches/{{ patch_id }}/upload-diff" enctype="multipart/form-data" class="stack top-gap">
+        <label>上傳 .diff / .patch
+          <input type="file" name="diff_file" accept=".diff,.patch,text/x-diff,text/plain" {% if not upload_enabled %}disabled{% endif %}>
+        </label>
+        <button type="submit" {% if not upload_enabled %}disabled{% endif %}>6B. 手動上傳 diff 到這個 patch</button>
+      </form>
+
+      {% if generated_path %}
+        <div class="top-gap"><span class="muted small">generated diff</span><div class="mono">{{ generated_path }}</div></div>
+      {% endif %}
+      {% if diff_path %}
+        <div class="top-gap"><span class="muted small">attached diff</span><div class="mono">{{ diff_path }}</div></div>
+      {% endif %}
+      {% if applied_path %}
+        <div class="top-gap"><span class="muted small">applied git diff</span><div class="mono">{{ applied_path }}</div></div>
+      {% endif %}
+    </section>
+  </section>
+
+  <section class="card">
+    <h2>JSON artifacts</h2>
+    <p class="muted">工程師可以直接檢視 PatchClaw 提煉出的 JSON，確認意圖有沒有被扭曲。</p>
+    <div class="artifact-list">
+      {% for artifact in artifacts %}
+        <details class="artifact-item" {% if loop.first %}open{% endif %}>
+          <summary>{{ artifact.name }}</summary>
+          <pre>{{ artifact.pretty }}</pre>
+        </details>
+      {% endfor %}
+    </div>
+  </section>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PATCH_STATE",
+  "type": "object",
+  "required": [
+    "patch_id",
+    "current_state",
+    "previous_state",
+    "allowed_next_states",
+    "lock_status",
+    "attempt",
+    "timestamps"
+  ],
+  "properties": {
+    "patch_id": {
+      "type": "string"
+    },
+    "current_state": {
+      "type": "string"
+    },
+    "previous_state": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "allowed_next_states": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "lock_status": {
+      "type": "string"
+    },
+    "owner": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timestamps": {
+      "type": "object",
+      "required": [
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

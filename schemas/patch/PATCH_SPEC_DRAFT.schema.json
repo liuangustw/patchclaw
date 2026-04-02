@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PATCH_SPEC_DRAFT",
+  "type": "object",
+  "required": [
+    "patch_id",
+    "problem_statement",
+    "intended_outcome",
+    "candidate_paths",
+    "risk_notes"
+  ],
+  "properties": {
+    "patch_id": {
+      "type": "string"
+    },
+    "problem_statement": {
+      "type": "string"
+    },
+    "intended_outcome": {
+      "type": "string"
+    },
+    "candidate_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risk_notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

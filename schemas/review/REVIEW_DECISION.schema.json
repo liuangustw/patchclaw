@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REVIEW_DECISION",
+  "type": "object",
+  "required": [
+    "patch_id",
+    "decision",
+    "reviewer",
+    "timestamp"
+  ],
+  "properties": {
+    "patch_id": {
+      "type": "string"
+    },
+    "decision": {
+      "type": "string"
+    },
+    "reviewer": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "approved_constraints_delta": {
+      "type": "object"
+    },
+    "timestamp": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

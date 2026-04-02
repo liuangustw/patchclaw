@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PATCH_TRANSACTION",
+  "type": "object",
+  "required": [
+    "patch_id",
+    "workspace_path",
+    "snapshot_id",
+    "branch_name",
+    "started_at"
+  ],
+  "properties": {
+    "patch_id":       { "type": "string" },
+    "workspace_path": { "type": "string" },
+    "snapshot_path":  { "type": "string" },
+    "snapshot_id":    { "type": "string" },
+    "branch_name":    { "type": "string" },
+    "started_at":     { "type": "string" },
+    "ended_at":       { "type": ["string", "null"] },
+    "base_commit":    { "type": ["string", "null"] },
+    "result_commit":  { "type": ["string", "null"] },
+    "attached_diff_path":   { "type": "string" },
+    "applied_diff_path":    { "type": "string" },
+    "generated_diff_path":  { "type": "string" },
+    "builder_mode":         { "type": "string" },
+    "changed_files": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "numstat": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

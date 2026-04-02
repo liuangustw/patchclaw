@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="grid two-col">
+  <section class="card">
+    <h1>提交自然語言修改意見</h1>
+    <p class="muted">工程師先用自然語言描述 bug 或修改需求，PatchClaw 之後再提煉成可審核 JSON。</p>
+    <form method="post" action="/patches" class="stack">
+      <label>標題
+        <input type="text" name="title" placeholder="例如：Fix checkout total rounding" required>
+      </label>
+      <label>修改意見 / bug 說明
+        <textarea name="summary" rows="7" placeholder="用自然語言描述問題、重現方式、期待結果" required></textarea>
+      </label>
+      <div class="grid two-col compact">
+        <label>Repo 路徑
+          <input type="text" name="repo" value=".">
+        </label>
+        <label>優先級 (0-100)
+          <input type="number" name="priority" min="0" max="100" value="50">
+        </label>
+      </div>
+      <button type="submit">建立 patch request</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>既有 patch</h2>
+    {% if patches %}
+      <div class="patch-list">
+        {% for patch in patches %}
+          <a class="patch-row" href="/patches/{{ patch.patch_id }}">
+            <div>
+              <div class="patch-title">{{ patch.title }}</div>
+              <div class="muted small">{{ patch.patch_id }} · priority {{ patch.priority }}</div>
+            </div>
+            <div class="state-pill state-{{ patch.current_state | lower | replace('_', '-') }}">{{ patch.current_state }}</div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">還沒有 patch。</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

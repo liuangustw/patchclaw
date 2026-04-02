@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PATCH_REQUEST",
+  "type": "object",
+  "required": [
+    "patch_id",
+    "repo",
+    "title",
+    "feedback_summary",
+    "source_refs",
+    "priority",
+    "created_at"
+  ],
+  "properties": {
+    "patch_id": {
+      "type": "string"
+    },
+    "repo": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "feedback_summary": {
+      "type": "string"
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "priority": {
+      "type": "integer"
+    },
+    "created_at": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

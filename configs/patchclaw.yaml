@@ -1,0 +1,5 @@
+repo_root: .
+default_branch: main
+state_dir: state
+workspace_dir: .patchclaw/workspaces
+snapshot_dir: .patchclaw/snapshots

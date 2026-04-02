@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PATCH_SPEC_APPROVED",
+  "type": "object",
+  "required": [
+    "patch_id",
+    "problem_statement",
+    "intended_outcome",
+    "constraints",
+    "acceptance_criteria",
+    "approved_at"
+  ],
+  "properties": {
+    "patch_id": {
+      "type": "string"
+    },
+    "problem_statement": {
+      "type": "string"
+    },
+    "intended_outcome": {
+      "type": "string"
+    },
+    "constraints": {
+      "type": "object",
+      "required": [
+        "allowed_paths",
+        "forbidden_paths",
+        "max_files_changed",
+        "max_lines_added",
+        "max_lines_deleted",
+        "allow_new_files",
+        "allow_dependency_changes",
+        "allow_schema_changes",
+        "required_test_commands"
+      ],
+      "properties": {
+        "allowed_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "forbidden_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "max_files_changed": {
+          "type": "integer"
+        },
+        "max_lines_added": {
+          "type": "integer"
+        },
+        "max_lines_deleted": {
+          "type": "integer"
+        },
+        "allow_new_files": {
+          "type": "boolean"
+        },
+        "allow_dependency_changes": {
+          "type": "boolean"
+        },
+        "allow_schema_changes": {
+          "type": "boolean"
+        },
+        "required_test_commands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "approved_at": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
